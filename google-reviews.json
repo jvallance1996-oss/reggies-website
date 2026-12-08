@@ -1,30 +1,30 @@
 {
   "placeName": "Reggie's Lawn and Outdoor Solutions",
   "rating": 5.0,
-  "reviewCount": 29,
+  "reviewCount": 32,
   "googleMapsUri": "https://www.google.com/maps?cid=16893791232583334345",
-  "updatedAt": "2026-11-15T11:30:00Z",
+  "updatedAt": "2026-12-08T01:44:24.716780Z",
   "reviews": [
     {
-      "author": "Lisa Hardy",
-      "authorUri": "https://www.google.com/maps/contrib/105377881259651858303/reviews",
+      "author": "Kriti Bhattarai",
+      "authorUri": "https://www.google.com/maps/contrib/104775365580847592680/reviews?hl=en-AU",
       "rating": 5,
       "relativeTime": "",
-      "text": "Friendly and excellent service and very affordable\nThanks Jack highly recommend his service"
+      "text": "Jack did an amazing job cutting the grass…"
     },
     {
-      "author": "Leanne Terpenou",
-      "authorUri": "",
+      "author": "Toni Molloy",
+      "authorUri": "https://www.google.com/maps/contrib/112365262855839402573/reviews?hl=en-AU",
       "rating": 5,
       "relativeTime": "",
-      "text": "Jack was fantastic! Great communication..."
+      "text": "…service was outstanding and price couldn’t be beaten…"
     },
     {
-      "author": "Libby Carter",
-      "authorUri": "",
+      "author": "Damien Colyer",
+      "authorUri": "https://www.google.com/maps/contrib/115052777505690199815/reviews?hl=en-AU",
       "rating": 5,
       "relativeTime": "",
-      "text": "Professional, punctual and great..."
+      "text": "Great value and cleaning to a high standard."
     }
   ]
 }
