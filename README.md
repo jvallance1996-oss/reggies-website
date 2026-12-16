@@ -63,12 +63,13 @@ Use the platform's HTTPS edge and redirect every noncanonical hostname to `PUBLI
   "details": "Optional description",
   "timing": "Optional preferred timing",
   "jobType": "Optional regular/one-off/etc.",
+  "referralSource": "google",
   "photos": [],
   "website": ""
 }
 ```
 
-Allowed services: `lawn-mowing`, `rubbish-removal`, `acreage-mowing-slashing`, `gardening`, `pressure-washing`. Reply preference is `sms`, `email` or `call`. The chosen contact method must be valid; SMS requires an Australian mobile. Optional provided contact details are also validated. `details` supports up to 4,000 characters. Unknown fields, invalid UUIDs and a filled honeypot (`website`) are rejected.
+Allowed services: `lawn-mowing`, `rubbish-removal`, `acreage-mowing-slashing`, `gardening`, `pressure-washing`. Reply preference is `sms`, `email` or `call`. The optional `referralSource` is blank or one of `google`, `facebook`, `instagram`, `referral`, `signage`, `repeat-customer`, `other`; its readable answer appears in the private inbox and notification email. The chosen contact method must be valid; SMS requires an Australian mobile. Optional provided contact details are also validated. `details` supports up to 4,000 characters. Unknown fields, invalid UUIDs and a filled honeypot (`website`) are rejected.
 
 Each optional photo is `{ "name": "original filename", "type": "image/jpeg", "data": "raw base64" }`. Send the base64 part only, without a `data:` prefix. Up to four JPEG, PNG or WebP images are accepted, each at most 3 MiB decoded. Both MIME and binary signature are checked; filenames are replaced with safe generated names. Photo bytes stay in the same durable database transaction as the enquiry, not in a public directory or temporary app filesystem.
 

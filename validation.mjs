@@ -1,4 +1,9 @@
 export const SERVICES = new Set(['lawn-mowing', 'rubbish-removal', 'acreage-mowing-slashing', 'gardening', 'pressure-washing']);
+export const REFERRAL_SOURCES = new Map([
+  ['google', 'Google'], ['facebook', 'Facebook'], ['instagram', 'Instagram'],
+  ['referral', 'Friend or family'], ['signage', 'Vehicle or local signage'],
+  ['repeat-customer', 'Existing customer'], ['other', 'Other'],
+]);
 export const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
 export const MAX_BODY_BYTES = 20 * 1024 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -24,7 +29,7 @@ function matchesSignature(type, bytes) {
 export function validateQuote(input) {
   const fields = {};
   if (!input || typeof input !== 'object' || Array.isArray(input)) return { fields: { form: 'Send a JSON object.' } };
-  const allowed = new Set(['requestId', 'name', 'suburb', 'service', 'contactPreference', 'phone', 'email', 'details', 'timing', 'jobType', 'photos', 'website']);
+  const allowed = new Set(['requestId', 'name', 'suburb', 'service', 'contactPreference', 'phone', 'email', 'details', 'timing', 'jobType', 'referralSource', 'photos', 'website']);
   if (Object.keys(input).some(key => !allowed.has(key))) fields.form = 'Remove unsupported fields.';
   const requestId = text(input.requestId, 36, 'requestId', fields, true).toLowerCase();
   if (!UUID.test(requestId)) fields.requestId = 'Start a new quote request and try again.';
@@ -52,6 +57,8 @@ export function validateQuote(input) {
   const details = text(input.details, 4000, 'details', fields, false, true);
   const timing = text(input.timing, 200, 'timing', fields);
   const jobType = text(input.jobType, 100, 'jobType', fields);
+  const referralSource = text(input.referralSource, 30, 'referralSource', fields);
+  if (referralSource && !REFERRAL_SOURCES.has(referralSource)) fields.referralSource = 'Choose a listed option or leave this blank.';
   const website = text(input.website, 200, 'website', fields);
   if (website) fields.form = 'Unable to submit this request. Please text or call instead.';
   const photos = [];
@@ -76,7 +83,8 @@ export function validateQuote(input) {
   }
   return Object.keys(fields).length ? { fields } : {
     requestId,
-    payload: { name, suburb, service, contactPreference, phone, email, details, timing, jobType },
+    // Keep blank sources absent so retries from the previous form retain their original digest.
+    payload: { name, suburb, service, contactPreference, phone, email, details, timing, jobType, ...(referralSource ? { referralSource } : {}) },
     photos,
   };
 }

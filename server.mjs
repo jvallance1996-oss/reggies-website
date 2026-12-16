@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { isIP } from 'node:net';
 import { SQLiteStore, PostgresStore } from './store.mjs';
-import { validateQuote, MAX_BODY_BYTES } from './validation.mjs';
+import { validateQuote, MAX_BODY_BYTES, REFERRAL_SOURCES } from './validation.mjs';
 import { createMicrosoftGraphTransport, graphConfigurationReady } from './microsoft-graph.mjs';
 
 const MIME = {
@@ -108,7 +108,7 @@ function emailMessage(quote, photos, env) {
     `Quote reference: ${quote.reference}`, `Name: ${p.name}`, `Suburb: ${p.suburb}`,
     `Service: ${p.service}`, `Reply by: ${p.contactPreference}`, `Phone: ${p.phone || 'Not provided'}`,
     `Email: ${p.email || 'Not provided'}`, `Job type: ${p.jobType || 'Not provided'}`,
-    `Timing: ${p.timing || 'Not provided'}`, '', 'Job details:', p.details || 'Not provided',
+    `Timing: ${p.timing || 'Not provided'}`, `Heard about us: ${REFERRAL_SOURCES.get(p.referralSource) || 'Not provided'}`, '', 'Job details:', p.details || 'Not provided',
     ...photoNote,
   ];
   return {
@@ -212,7 +212,8 @@ export async function createApp(options = {}) {
       const p = quote.payload;
       const photos = await store.photos(quote.requestId);
       const text = [p.name, `${p.service} · ${p.suburb}`, `Reply: ${p.contactPreference}`, p.phone, p.email,
-        `Job type: ${p.jobType || 'Not specified'}`, `Timing: ${p.timing || 'Not specified'}`, p.details || 'No details provided'].filter(Boolean);
+        `Job type: ${p.jobType || 'Not specified'}`, `Timing: ${p.timing || 'Not specified'}`,
+        `Heard about us: ${REFERRAL_SOURCES.get(p.referralSource) || 'Not provided'}`, p.details || 'No details provided'].filter(Boolean);
       cards.push(`<article><h2>${escapeHTML(quote.reference)}</h2><p>${escapeHTML(new Date(quote.createdAt).toISOString())}</p><pre>${text.map(escapeHTML).join('\n')}</pre><p>Notification: ${escapeHTML(quote.notificationStatus)} · attempts ${quote.notificationAttempts}</p><p>${photos.map(photo => `<a href="/admin/quotes/${quote.requestId}/photos/${photo.position}">${escapeHTML(photo.name)}</a>`).join(' · ')}</p></article>`);
     }
     const body = `<!doctype html><html lang="en-AU"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Reggie's enquiries</title><style>body{font:16px system-ui;max-width:900px;margin:2rem auto;padding:0 1rem;color:#17382b;background:#f6f7f3}article{background:white;border:1px solid #ccd5cf;padding:1rem;margin:1rem 0}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}a{color:#154d37}</style><h1>Reggie's enquiries</h1><p>Latest 100 requests. A saved request remains here if its email notification fails. Reply using the customer's selected method.</p>${cards.join('') || '<p>No enquiries yet.</p>'}</html>`;

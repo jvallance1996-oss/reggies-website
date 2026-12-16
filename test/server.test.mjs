@@ -61,7 +61,7 @@ function rawRequest(origin, path, headers = {}, method = 'GET') {
 
 test('quote and photo bytes survive closing and reopening the SQLite database', async t => {
   const app = await harness(t);
-  const request = quote({ photos: [{ name: '../../unsafe.png', type: 'image/png', data: tinyPNG }] });
+  const request = quote({ referralSource: 'referral', photos: [{ name: '../../unsafe.png', type: 'image/png', data: tinyPNG }] });
   const response = await app.post(request);
   assert.equal(response.status, 201);
   const receipt = await response.json();
@@ -74,12 +74,56 @@ test('quote and photo bytes survive closing and reopening the SQLite database', 
     const saved = await reopened.get(request.requestId);
     assert.equal(saved.payload.name, request.name);
     assert.equal(saved.payload.phone, '0400000000');
+    assert.equal(saved.payload.referralSource, 'referral');
     assert.equal(saved.reference, receipt.reference);
     assert.equal(saved.notificationStatus, 'pending');
     const photos = await reopened.photos(request.requestId);
     assert.equal(photos[0].name, 'job-photo-1.png');
     assert.equal(photos[0].bytes.toString('base64'), tinyPNG);
   } finally { await reopened.close(); }
+});
+
+test('listed referral sources are saved and an omitted or blank answer remains optional', async t => {
+  const app = await harness(t);
+  for (const referralSource of ['google', 'facebook', 'instagram', 'referral', 'signage', 'repeat-customer', 'other']) {
+    const request = quote({ referralSource });
+    assert.equal((await app.post(request)).status, 201);
+    assert.equal((await app.store.get(request.requestId)).payload.referralSource, referralSource);
+  }
+  const legacyRequest = quote();
+  const original = await (await app.post(legacyRequest)).json();
+  assert.equal(Object.hasOwn((await app.store.get(legacyRequest.requestId)).payload, 'referralSource'), false);
+  // A previous-form retry and an explicitly blank new-form answer have the same digest.
+  for (const referralSource of ['', null]) {
+    const retry = await app.post({ ...legacyRequest, referralSource });
+    assert.equal(retry.status, 200);
+    assert.deepEqual(await retry.json(), original);
+  }
+});
+
+test('unlisted, non-text and injected referral sources are rejected before saving', async t => {
+  const app = await harness(t);
+  for (const referralSource of ['not-listed', 'toString', '__proto__', '<script>alert(1)</script>', 'google\r\nBcc:bad', 1, ['google'], { value: 'google' }]) {
+    const response = await app.post(quote({ referralSource }));
+    assert.equal(response.status, 422);
+    assert.ok((await response.json()).fields.referralSource);
+  }
+  assert.equal((await app.store.recent()).length, 0);
+});
+
+test('referral answers reach the email notification and private inbox as readable labels', async t => {
+  const messages = [];
+  const app = await harness(t, { env: graph, transport: { async sendMail(message) { messages.push(message); return { accepted: [graph.QUOTE_TO], rejected: [] }; } } });
+  const request = quote({ referralSource: 'signage' });
+  assert.equal((await app.post(request, { Origin: graph.PUBLIC_ORIGIN })).status, 201);
+  await app.processNotifications();
+  assert.equal(messages.length, 1);
+  assert.ok(messages[0].text.includes('Heard about us: Vehicle or local signage'));
+  const headers = { Authorization: `Basic ${Buffer.from(`jack:${graph.ADMIN_PASSWORD}`).toString('base64')}` };
+  const inbox = await fetch(`${app.origin}/admin/quotes`, { headers });
+  assert.equal(inbox.status, 200);
+  assert.ok((await inbox.text()).includes('Heard about us: Vehicle or local signage'));
+  assert.equal((await app.store.get(request.requestId)).notificationStatus, 'sent');
 });
 
 test('retrying the same request is idempotent and conflicting reuse is rejected', async t => {
@@ -285,6 +329,7 @@ test('admin inbox requires configured credentials and safely renders plain text 
   assert.ok(body.includes('&lt;script&gt;'));
   assert.ok(!body.includes('<script>'));
   assert.ok(body.includes('DROP TABLE quotes'));
+  assert.ok(body.includes('Heard about us: Not provided'));
   const photo = await fetch(`${app.origin}/admin/quotes/${request.requestId}/photos/0`, { headers });
   assert.equal(photo.headers.get('content-type'), 'image/png');
   assert.equal(Buffer.from(await photo.arrayBuffer()).toString('base64'), tinyPNG);
@@ -345,11 +390,12 @@ test('optional PostgreSQL integration: transactions persist quote and photo idem
   const store = await PostgresStore.connect(process.env.TEST_DATABASE_URL);
   const requestId = randomUUID();
   try {
-    const input = { requestId, reference: `TEST-${randomUUID()}`, digest: 'test-digest', createdAt: Date.now(), payload: { name: 'Database test only' }, photos: [{ name: 'job.png', type: 'image/png', bytes: Buffer.from(tinyPNG, 'base64') }] };
+    const input = { requestId, reference: `TEST-${randomUUID()}`, digest: 'test-digest', createdAt: Date.now(), payload: { name: 'Database test only', referralSource: 'google' }, photos: [{ name: 'job.png', type: 'image/png', bytes: Buffer.from(tinyPNG, 'base64') }] };
     assert.equal((await store.save(input)).duplicate, false);
     assert.equal((await store.save(input)).duplicate, true);
     assert.equal((await store.photos(requestId))[0].bytes.toString('base64'), tinyPNG);
     assert.equal((await store.get(requestId)).payload.name, 'Database test only');
+    assert.equal((await store.get(requestId)).payload.referralSource, 'google');
   } finally {
     await store.pool.query('DELETE FROM quotes WHERE request_id=$1', [requestId]);
     await store.close();
