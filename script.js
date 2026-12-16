@@ -100,6 +100,7 @@
         const payload = {
           name: field('name').value.trim(), suburb: field('suburb').value.trim(), service: field('service').value,
           contactPreference: field('contactPreference').value,
+          referralSource: field('referralSource').value,
           phone: field('contactPreference').value === 'email' ? '' : field('phone').value.trim(),
           email: field('contactPreference').value === 'email' ? field('email').value.trim() : '',
           details: field('details').value.trim(), timing: field('timing').value.trim(), jobType: field('jobType').value,

@@ -140,7 +140,14 @@
 <option value="gardening">Gardening</option>
 <option value="pressure-washing">Pressure washing</option></select></label><label>Your name<input name="name" id="name" required maxlength="100" autocomplete="name"></label><label>Your suburb<input name="suburb" id="suburb" required maxlength="100" autocomplete="address-level2" value="Manor Lakes"></label><label>Reply by<select name="contactPreference" id="contactPreference"><option value="sms">Text message</option>
 <option value="email">Email</option>
-<option value="call">Phone call</option></select></label><label id="phone-field"><span id="phone-label">Mobile number</span><input type="tel" name="phone" id="phone" autocomplete="tel" maxlength="40" required></label><label id="email-field" hidden>Email address<input type="email" name="email" id="email" autocomplete="email" maxlength="254"></label><label class="full">A little about the job <span class="optional">(optional)</span><textarea name="details" id="details" rows="3" maxlength="3000" aria-describedby="job-hint"></textarea><span class="field-hint" id="job-hint">Tell us what needs doing and any access details.</span></label>
+<option value="call">Phone call</option></select></label><label id="phone-field"><span id="phone-label">Mobile number</span><input type="tel" name="phone" id="phone" autocomplete="tel" maxlength="40" required></label><label id="email-field" hidden>Email address<input type="email" name="email" id="email" autocomplete="email" maxlength="254"></label><label class="full" for="referralSource"><span>Where did you hear about us? <span class="optional">(optional)</span></span><select name="referralSource" id="referralSource"><option value="">Choose an option</option>
+<option value="google">Google</option>
+<option value="facebook">Facebook</option>
+<option value="instagram">Instagram</option>
+<option value="referral">Friend or family</option>
+<option value="signage">Vehicle or local signage</option>
+<option value="repeat-customer">Existing customer</option>
+<option value="other">Other</option></select></label><label class="full">A little about the job <span class="optional">(optional)</span><textarea name="details" id="details" rows="3" maxlength="3000" aria-describedby="job-hint"></textarea><span class="field-hint" id="job-hint">Tell us what needs doing and any access details.</span></label>
 </div>
 <div class="upload-area">
 <label for="photos"><span class="upload-icon" aria-hidden="true">＋</span><strong>Add job photos <span class="optional">(optional)</span></strong><span>Up to 4 JPG, PNG or WebP images · 3 MB each</span></label><input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="photo-help"><p id="photo-help" class="field-hint">Show the whole area or load, plus the access.</p>
