@@ -1943,3 +1943,7 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true] {
 .project-grid p, .project-cta { font-size:14px; }
 .project-cta { margin-top:22px; }
 @media (max-width:700px) { .project-grid { grid-template-columns:1fr; } }
+
+.collection-exclusions { margin-top:24px; padding:24px; background:#fff; border:1px solid var(--line); border-radius:6px; }
+.collection-exclusions h3 { font-size:23px; margin-bottom:10px; }
+.collection-exclusions p { font-size:14px; }
