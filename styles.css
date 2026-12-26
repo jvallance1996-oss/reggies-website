@@ -1948,6 +1948,22 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true] {
 .collection-exclusions h3 { font-size:23px; margin-bottom:10px; }
 .collection-exclusions p { font-size:14px; }
 
+/* Display the supplied logo artwork without its outer white canvas. */
+.brand-logo {
+  display:block;
+  position:relative;
+  overflow:hidden;
+  width:111px;
+  aspect-ratio:10 / 7;
+}
+.brand .brand-logo img {
+  position:absolute;
+  max-width:none;
+  width:167.6%;
+  height:auto;
+  left:-32%;
+  top:-12.86%;
+}
 .rubbish-brand {
   color:var(--forest);
   text-decoration:none;
@@ -1965,9 +1981,11 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true] {
   font-weight:800;
 }
 @media(max-width:800px) {
+  .brand-logo {width:95px}
   .rubbish-brand {font-size:24px}
 }
 @media(max-width:600px) {
+  .brand-logo {width:91px}
   .rubbish-brand {font-size:23px}
   .rubbish-brand > span {font-size:8px}
 }
