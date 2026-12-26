@@ -1947,3 +1947,27 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true] {
 .collection-exclusions { margin-top:24px; padding:24px; background:#fff; border:1px solid var(--line); border-radius:6px; }
 .collection-exclusions h3 { font-size:23px; margin-bottom:10px; }
 .collection-exclusions p { font-size:14px; }
+
+.rubbish-brand {
+  color:var(--forest);
+  text-decoration:none;
+  font-size:26px;
+  font-weight:900;
+  letter-spacing:-.05em;
+  line-height:1;
+  white-space:nowrap;
+}
+.rubbish-brand > span {
+  display:block;
+  margin-top:6px;
+  font-size:9px;
+  letter-spacing:.12em;
+  font-weight:800;
+}
+@media(max-width:800px) {
+  .rubbish-brand {font-size:24px}
+}
+@media(max-width:600px) {
+  .rubbish-brand {font-size:23px}
+  .rubbish-brand > span {font-size:8px}
+}
